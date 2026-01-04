@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,7 @@ interface Order {
   specialRequest: string | null;
   totalAmount: string;
   paidAmount: string;
+  remainingAmount: string;
   paymentStatus: string;
 }
 
@@ -175,6 +176,7 @@ export default function EditOrderForm({
     order.specialRequest || ""
   );
   const [paymentStatus, setPaymentStatus] = useState(order.paymentStatus);
+  const [paidAmount, setPaidAmount] = useState(parseFloat(order.paidAmount) || 0);
 
   const handleClientChange = (clientId: string) => {
     setSelectedClient(clientId);
@@ -286,6 +288,15 @@ export default function EditOrderForm({
   };
 
   const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+  const remainingAmount = grandTotal - paidAmount;
+
+  // Auto update payment status based on remaining amount
+  const autoPaymentStatus = remainingAmount <= 0 ? "Lunas" : "Belum Lunas";
+
+  // Auto update payment status when paid amount changes
+  useEffect(() => {
+    setPaymentStatus(autoPaymentStatus);
+  }, [autoPaymentStatus]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -318,6 +329,8 @@ export default function EditOrderForm({
         dressPhotos: dressPhotos.filter((p) => p !== ""),
         specialRequest,
         totalAmount: grandTotal,
+        paidAmount: paidAmount,
+        remainingAmount: remainingAmount,
         paymentStatus,
       };
 
@@ -524,13 +537,69 @@ export default function EditOrderForm({
             <span>Tambah Item</span>
           </button>
 
-          <div className="mt-6 pt-6 border-t border-[#d4b896]">
+          <div className="mt-6 pt-6 border-t border-[#d4b896] space-y-4">
+            {/* Total Harga */}
             <div className="flex justify-between items-center">
-              <span className="text-lg font-semibold text-black">Total</span>
-              <span className="text-2xl font-bold text-white">
+              <span className="text-lg font-semibold text-black">Total Harga</span>
+              <span className="text-xl font-bold text-black">
                 Rp{grandTotal.toLocaleString("id-ID")}
               </span>
             </div>
+
+            {/* Input Uang yang Dibayar */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-700">
+                Uang yang Dibayar
+              </Label>
+              <div className="flex items-center gap-2">
+                <span className="text-gray-500">Rp</span>
+                <Input
+                  type="number"
+                  min="0"
+                  max={grandTotal}
+                  value={paidAmount}
+                  onChange={(e) => {
+                    const value = parseFloat(e.target.value) || 0;
+                    // Prevent paid amount from exceeding total
+                    if (value <= grandTotal) {
+                      setPaidAmount(value);
+                    }
+                  }}
+                  className="flex-1 bg-white border-[#d4b896] text-black"
+                  placeholder="0"
+                />
+              </div>
+              <p className="text-xs text-gray-500">
+                Masukkan jumlah uang yang sudah dibayar oleh klien (maksimal: Rp{grandTotal.toLocaleString("id-ID")})
+              </p>
+              {paidAmount > grandTotal && (
+                <p className="text-xs text-red-500">
+                  Jumlah pembayaran tidak boleh melebihi total harga
+                </p>
+              )}
+            </div>
+
+            {/* Sisa Pembayaran */}
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <span className="text-lg font-semibold text-gray-700">Sisa Pembayaran</span>
+              <span className={`text-xl font-bold ${remainingAmount > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                Rp{remainingAmount.toLocaleString("id-ID")}
+              </span>
+            </div>
+
+            {/* Status Indicator */}
+            {remainingAmount <= 0 && (
+              <div className="flex items-center gap-2 text-green-600 text-sm">
+                <span className="material-symbols-outlined text-lg">check_circle</span>
+                <span>Pembayaran Lunas</span>
+              </div>
+            )}
+            {remainingAmount > 0 && (
+              <div className="flex items-center gap-2 text-orange-600 text-sm">
+                <span className="material-symbols-outlined text-lg">schedule</span>
+                <span>Masih ada sisa pembayaran</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -672,6 +741,9 @@ export default function EditOrderForm({
 
           <div>
             <Label>Status Pembayaran</Label>
+            <p className="text-xs text-gray-500 mt-1 mb-2">
+              Status akan diperbarui otomatis berdasarkan jumlah pembayaran
+            </p>
             <select
               value={paymentStatus}
               onChange={(e) => setPaymentStatus(e.target.value)}
@@ -680,6 +752,22 @@ export default function EditOrderForm({
               <option value="Belum Lunas">Belum Lunas</option>
               <option value="Lunas">Lunas</option>
             </select>
+            
+            {/* Status indicator */}
+            <div className="mt-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
+              <div className="flex items-center gap-2">
+                <span className={`material-symbols-outlined text-lg ${
+                  paymentStatus === "Lunas" ? "text-green-600" : "text-orange-600"
+                }`}>
+                  {paymentStatus === "Lunas" ? "check_circle" : "schedule"}
+                </span>
+                <span className={`text-sm font-medium ${
+                  paymentStatus === "Lunas" ? "text-green-600" : "text-orange-600"
+                }`}>
+                  {paymentStatus === "Lunas" ? "Pembayaran Lunas" : "Pembayaran Belum Lunas"}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 

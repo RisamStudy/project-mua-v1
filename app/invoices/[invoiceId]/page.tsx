@@ -73,6 +73,16 @@ async function getInvoiceDetails(id: string) {
         primaryPhone: invoice.order.client.primaryPhone,
         brideAddress: invoice.order.client.brideAddress,
         eventLocation: invoice.order.client.eventLocation,
+        ceremonyDate: invoice.order.client.ceremonyDate?.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        }) || null,
+        receptionDate: invoice.order.client.receptionDate?.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        }) || null,
       },
         payment: invoice.payment
         ? {

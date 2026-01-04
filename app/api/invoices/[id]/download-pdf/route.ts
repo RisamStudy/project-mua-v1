@@ -39,7 +39,7 @@ async function getLogoBase64(): Promise<string> {
 }
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -54,7 +54,18 @@ export async function GET(
       include: {
         order: {
           include: {
-            client: true,
+            client: {
+              select: {
+                brideName: true,
+                groomName: true,
+                primaryPhone: true,
+                secondaryPhone: true,
+                brideAddress: true,
+                groomAddress: true,
+                ceremonyDate: true,
+                receptionDate: true,
+              }
+            },
             payments: {
               orderBy: { paymentNumber: "asc" },
             },
@@ -94,6 +105,16 @@ export async function GET(
       return date.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
+        year: 'numeric'
+      });
+    };
+
+    const formatDateIndonesian = (dateString: string | Date | null) => {
+      if (!dateString) return "-";
+      const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+      return date.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
         year: 'numeric'
       });
     };
@@ -337,6 +358,20 @@ export async function GET(
                         ${invoice.order.client.brideAddress}<br>
                         <strong>HP Pengantin Wanita:</strong> ${invoice.order.client.primaryPhone}
                         ${invoice.order.client.secondaryPhone ? `<br><strong>HP Pengantin Pria:</strong> ${invoice.order.client.secondaryPhone}` : ''}
+                        ${(invoice.order.client.ceremonyDate || invoice.order.client.receptionDate) ? `
+                            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #eee;">
+                                ${invoice.order.client.ceremonyDate ? `
+                                    <div style="margin-bottom: 3px;">
+                                        <strong>Tanggal Akad:</strong> ${formatDateIndonesian(invoice.order.client.ceremonyDate)}
+                                    </div>
+                                ` : ''}
+                                ${invoice.order.client.receptionDate ? `
+                                    <div>
+                                        <strong>Tanggal Resepsi:</strong> ${formatDateIndonesian(invoice.order.client.receptionDate)}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
                 <div class="payment-details">

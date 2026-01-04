@@ -34,6 +34,8 @@ interface InvoiceData {
     primaryPhone: string;
     brideAddress: string;
     eventLocation: string;
+    ceremonyDate: string | null;
+    receptionDate: string | null;
   };
   payment: PaymentData | null;
 }
@@ -100,6 +102,15 @@ export default function InvoicePreview({ invoice }: { invoice: InvoiceData }) {
 
   const formatCurrency = (amount: string) => {
     return `Rp ${parseFloat(amount).toLocaleString("id-ID")}`;
+  };
+
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
   };
 
 
@@ -321,6 +332,20 @@ export default function InvoicePreview({ invoice }: { invoice: InvoiceData }) {
                   <p className="text-xs text-gray-600">
                     {invoice.client.primaryPhone}
                   </p>
+                  {(invoice.client.ceremonyDate || invoice.client.receptionDate) && (
+                    <div className="mt-2 pt-2 border-t border-gray-200">
+                      {invoice.client.ceremonyDate && (
+                        <p className="text-xs text-gray-600">
+                          <span className="font-semibold">Tanggal Akad:</span> {formatDate(invoice.client.ceremonyDate)}
+                        </p>
+                      )}
+                      {invoice.client.receptionDate && (
+                        <p className="text-xs text-gray-600">
+                          <span className="font-semibold">Tanggal Resepsi:</span> {formatDate(invoice.client.receptionDate)}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -363,6 +388,20 @@ export default function InvoicePreview({ invoice }: { invoice: InvoiceData }) {
                   <p className="text-xs md:text-sm text-gray-600">
                     {invoice.client.primaryPhone}
                   </p>
+                  {(invoice.client.ceremonyDate || invoice.client.receptionDate) && (
+                    <div className="mt-3 pt-2 border-t border-gray-200">
+                      {invoice.client.ceremonyDate && (
+                        <p className="text-xs md:text-sm text-gray-600">
+                          <span className="font-semibold">Tanggal Akad:</span> {formatDate(invoice.client.ceremonyDate)}
+                        </p>
+                      )}
+                      {invoice.client.receptionDate && (
+                        <p className="text-xs md:text-sm text-gray-600">
+                          <span className="font-semibold">Tanggal Resepsi:</span> {formatDate(invoice.client.receptionDate)}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-right">

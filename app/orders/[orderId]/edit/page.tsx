@@ -36,6 +36,7 @@ async function getOrder(id: string) {
       specialRequest: order.specialRequest,
       totalAmount: order.totalAmount.toString(),
       paidAmount: order.paidAmount.toString(),
+      remainingAmount: order.remainingAmount.toString(),
       paymentStatus: order.paymentStatus,
     };
   } catch (error) {

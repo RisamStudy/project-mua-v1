@@ -7,13 +7,18 @@
     "build": "cross-env NEXT_DISABLE_TURBOPACK=1 NEXT_PRIVATE_WORKER_COUNT=1 next build",
     "start": "NODE_ENV=production node server.js",
     "start:next": "next start",
+    "start:cpanel": "NODE_ENV=production NODE_OPTIONS='--max-old-space-size=512' node server.js",
     "lint": "eslint --max-warnings 0",
     "prisma:generate": "npx prisma generate",
     "prisma:migrate": "npx prisma migrate deploy",
     "create:account": "npx tsx ./scripts/create-admin.ts",
     "build:cpanel": "node scripts/build-for-cpanel.js",
     "package:deployment": "node scripts/create-deployment-package.js",
-    "deploy:lean": "node scripts/create-deployment-package.js"
+    "deploy:lean": "node scripts/create-deployment-package.js",
+    "validate:deployment": "node scripts/validate-deployment.js",
+    "deploy:check": "node scripts/validate-deployment.js && echo '\n Ready for deployment!'",
+    "health:check": "curl -f http://localhost:3000/api/health || exit 1",
+    "prestart": "npm run prisma:generate"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",
@@ -22,6 +27,7 @@
     "date-fns": "^4.1.0",
     "decimal.js": "^10.6.0",
     "html2canvas": "^1.4.1",
+    "isomorphic-dompurify": "^2.35.0",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.555.0",
