@@ -1,0 +1,2 @@
+DATABASE_URL=mysql://root@localhost:3306/db_mua
+JWT_SECRET=e4b1ea3e-91ee-487c-8a21-747c1aa76b78
